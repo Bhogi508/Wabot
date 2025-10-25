@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pair Code Generator</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --secondary-color: #2ecc71;
+      --background-color: #f8f9fa;
+      --card-color: #ffffff;
+      --text-color: #2c3e50;
+      --hover-color: #e9f7fe;
+      --border-color: rgba(52, 152, 219, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--background-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-color);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--primary-color);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: white;
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--primary-color);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      background: #f1f3f4;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 25px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: transparent;
+      border: none;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-color);
+      color: white;
+      box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--primary-color);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      background: white;
+      color: var(--text-color);
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary-color);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4);
+      background: #2980b9;
+    }
+
+    .code-display {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #e9ecef;
+      position: relative;
+    }
+
+    .code-display::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-color);
+    }
+
+    .copy-btn {
+      width: 100%;
+      padding: 15px;
+      background: transparent;
+      border: 2px solid var(--primary-color);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--primary-color);
+      transition: all 0.3s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(52, 152, 219, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .success-message {
+      color: var(--secondary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 18px;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 16px;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .loading i {
+      font-size: 28px;
+      color: var(--primary-color);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* QR Section Styles */
+    .qr-container {
+      text-align: center;
+    }
+
+    .qr-image-container {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto 20px;
+    }
+
+    .qr-image {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: 2px solid #e9ecef;
+      transition: opacity 0.3s ease;
+    }
+
+    .qr-loading {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .qr-loading.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .qr-loading i {
+      font-size: 40px;
+      color: var(--primary-color);
+      animation: spin 1s linear infinite;
+    }
+
+    .qr-timer {
+      margin: 20px 0;
+    }
+
+    .qr-timer p {
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    progress {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      border: none;
+      background-color: #f1f3f4;
+    }
+
+    progress::-webkit-progress-bar {
+      background-color: #f1f3f4;
+      border-radius: 4px;
+    }
+
+    progress::-webkit-progress-value {
+      background: var(--primary-color);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    progress::-moz-progress-bar {
+      background: var(--primary-color);
+      border-radius: 4px;
+    }
+
+    .reload-button {
+      display: inline-block;
+      padding: 15px 25px;
+      background: var(--primary-color);
+      color: white;
+      text-decoration: none;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+      margin-top: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .reload-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4);
+      background: #2980b9;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* Toast styles */
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary-color);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+      transition: opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px;
+        border-radius: 15px;
+      }
+
+      .code-display {
+        font-size: 16px;
+        min-height: 60px;
+      }
+      
+      .title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo"><i class="fas fa-robot"></i></div>
+      <h1 class="title">Pair Code Generator</h1>
+      <p class="subtitle">Connect your WhatsApp account</p>
+      
+      <div class="mode-toggle">
+        <button class="mode-btn active" data-mode="pair">Pair Code</button>
+        <button class="mode-btn" data-mode="qr">QR Code</button>
+      </div>
+    </div>
+
+    <!-- Pair Code Section -->
+    <div class="content-section active" id="pair-section">
+      <div class="input-group">
+        <label class="input-label">Enter your WhatsApp number with country code</label>
+        <input type="tel" id="mobileNumber" class="input-field" placeholder="923427582273" pattern="[0-9]{8,}" title="Please enter your full phone number including country code">
+        <p style="font-size: 12px; color: #666; margin-top: 5px;">Example: 923427582273 (92 for Pakistan)</p>
+      </div>
+
+      <button class="generate-btn" id="submit">
+        <i class="fas fa-key"></i> Generate Pair Code
+      </button>
+
+      <div class="loading" id="loading">
+        <i class="fas fa-spinner"></i>
+      </div>
+
+      <div class="code-display" id="codeDisplay">
+        Your pair code will appear here
+      </div>
+
+      <button class="copy-btn" id="copy" onclick="copyCode()">
+        <i class="fas fa-copy"></i> Copy Code
+      </button>
+    </div>
+
+    <!-- QR Code Section -->
+    <div class="content-section" id="qr-section">
+      <div class="qr-container">
+        <div class="qr-image-container">
+          <img id="qr-image" src="/server" alt="QR CODE" class="qr-image">
+          <div class="qr-loading" id="qrLoading">
+            <i class="fas fa-spinner"></i>
+          </div>
+        </div>
+        <div class="qr-timer">
+          <p>Scan the QR code within <span id="time-left">30</span> seconds</p>
+          <progress value="0" max="30" id="progressBar"></progress>
+        </div>
+        <button class="reload-button" id="reloadQR">
+          <i class="fas fa-sync-alt"></i> Regenerate QR Code
+        </button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>© 2025 Pair Code Generator</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">Code Copied</div>
+
+  <script>
+    // Mode toggle functionality
+    document.querySelectorAll('.mode-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        // Update active button
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        this.classList.add('active');
+        
+        // Show corresponding section
+        const mode = this.getAttribute('data-mode');
+        document.querySelectorAll('.content-section').forEach(section => {
+          section.classList.remove('active');
+        });
+        document.getElementById(`${mode}-section`).classList.add('active');
+        
+        // Reset QR timer when switching to QR mode
+        if (mode === 'qr') {
+          resetQRTimer();
+        }
+      });
+    });
+
+    // Pair code functionality
+    document.getElementById("submit").addEventListener("click", async (e) => {
+      e.preventDefault();
+      const mobileNumberInput = document.getElementById("mobileNumber");
+      const codeDisplay = document.getElementById("codeDisplay");
+      const loadingSpinner = document.getElementById("loading");
+
+      const mobileNumber = mobileNumberInput.value.trim();
+      if (!mobileNumber) {
+        codeDisplay.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-circle"></i> Please enter your WhatsApp number</div>';
+        document.getElementById("copy").style.display = "none";
+        return;
+      }
+
+      loadingSpinner.style.display = "block";
+      codeDisplay.innerHTML = '';
+      document.getElementById("copy").style.display = "none";
+
+      try {
+        // Simulate API call
+        setTimeout(() => {
+          const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+          codeDisplay.innerHTML = `<div class="success-message"><i class="fas fa-check-circle"></i> CODE: ${code}</div>`;
+          document.getElementById("copy").style.display = "flex";
+          loadingSpinner.style.display = "none";
+        }, 1500);
+      } catch (error) {
+        console.error("Error generating code:", error);
+        codeDisplay.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-circle"></i> Error generating code. Please try again.</div>';
+        loadingSpinner.style.display = "none";
+      }
+    });
+
+    function copyCode() {
+      const codeDisplay = document.getElementById("codeDisplay").innerText;
+      const code = codeDisplay.replace('CODE: ', '');
+      const copyBtn = document.getElementById("copy");
+
+      navigator.clipboard.writeText(code).then(() => {
+        const originalText = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        copyBtn.disabled = true;
+        copyBtn.style.opacity = "0.6";
+        copyBtn.style.cursor = "not-allowed";
+
+        const toast = document.getElementById("toast");
+        toast.style.display = "block";
+        toast.style.opacity = "1";
+
+        setTimeout(() => {
+          copyBtn.innerHTML = originalText;
+          copyBtn.disabled = false;
+          copyBtn.style.opacity = "1";
+          copyBtn.style.cursor = "pointer";
+
+          toast.style.opacity = "0";
+          setTimeout(() => {
+            toast.style.display = "none";
+          }, 300);
+        }, 2000);
+      }).catch(err => {
+        console.error("Failed to copy text: ", err);
+      });
+    }
+
+    // QR Timer functionality
+    let timeleft = 30;
+    let downloadTimer;
+
+    function resetQRTimer() {
+      clearInterval(downloadTimer);
+      timeleft = 30;
+      document.getElementById("time-left").textContent = timeleft;
+      document.getElementById("progressBar").value = 0;
+      
+      // Show loading animation for 1 second when QR loads
+      const qrLoading = document.getElementById("qrLoading");
+      const qrImage = document.getElementById("qr-image");
+      
+      qrLoading.classList.add("active");
+      qrImage.style.opacity = "0.3";
+      
+      setTimeout(() => {
+        qrLoading.classList.remove("active");
+        qrImage.style.opacity = "1";
+        
+        downloadTimer = setInterval(function() {
+          timeleft -= 1;
+          document.getElementById("time-left").textContent = timeleft;
+          document.getElementById("progressBar").value = 30 - timeleft;
+          
+          if (timeleft <= 0) {
+            clearInterval(downloadTimer);
+            resetQRTimer();
+          }
+        }, 1000);
+      }, 1000);
+    }
+
+    // Initialize QR timer when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById("reloadQR").addEventListener("click", resetQRTimer);
+    });
+  </script>
+</body>
+    </html>
